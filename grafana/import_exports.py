@@ -201,6 +201,26 @@ CREATE TABLE garmin_activities (
 
 CREATE INDEX garmin_activities_by_week ON garmin_activities (week_ts);
 
+-- Une ligne par jour où la montre a mesuré la récupération, tirée de Garmin
+-- Connect par `garmin_recup_sync.py`. Le jour est celui du réveil, un jour
+-- local posé à minuit UTC comme les pesées. C'est ce que ni l'app ni le cardio
+-- ne disent : ce que l'entraînement coûte, lu sur la nuit qui suit.
+--
+-- Tout vaut NULL quand la montre ne l'a pas mesuré : une nuit sans montre n'a
+-- pas de VFC, et le VO2max n'est réestimé que les jours de sortie. Un jour où
+-- rien n'a été mesuré n'a pas de ligne.
+CREATE TABLE garmin_recovery (
+    day          TEXT PRIMARY KEY,
+    -- VFC moyenne de la nuit, en millisecondes.
+    hrv_ms       REAL,
+    resting_hr   REAL,
+    sleep_h      REAL,
+    -- Score de sommeil Garmin, de 0 à 100.
+    sleep_score  REAL,
+    vo2max       REAL,
+    day_ts       INTEGER NOT NULL
+);
+
 -- Une journée d'assiette : les totaux du jour, à croiser avec le poids de
 -- corps et le volume soulevé. Une macro inconnue sur un seul aliment ne
 -- compte pas dans le total du jour ; ce total est alors une borne basse.
@@ -499,6 +519,44 @@ def parse_cardio_row(row: dict, context: str) -> tuple:
     )
 
 
+RECOVERY_COLUMNS = ["date", "vfc_ms", "fc_repos", "sommeil_h", "sommeil_score", "vo2max"]
+
+
+def parse_recovery_row(row: dict, context: str) -> tuple:
+    """Une ligne de la récupération Garmin, telle qu'elle entre dans `garmin_recovery`."""
+    day = row["date"]
+    try:
+        parsed = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    except ValueError:
+        fail(f"{context} : « {day} » n'est pas un jour calendaire (AAAA-MM-JJ)")
+
+    def number(column: str, low: float, high: float) -> float | None:
+        raw = row[column].strip()
+        if not raw:
+            return None
+        try:
+            value = float(raw.replace(",", "."))
+        except ValueError:
+            fail(f"{context} : {column} illisible « {raw} », jour du {day}")
+        if not low <= value <= high:
+            fail(f"{context} : {column} hors de {low}–{high} (« {raw} »), jour du {day}")
+        return value
+
+    values = (
+        number("vfc_ms", 5, 300),
+        number("fc_repos", 20, 150),
+        number("sommeil_h", 0, 24),
+        number("sommeil_score", 0, 100),
+        number("vo2max", 10, 100),
+    )
+    # Aucune colonne n'est obligatoire, mais une ligne entièrement vide ne dit
+    # rien : le script de relevé ne l'écrit pas, une main a dû la laisser.
+    if all(value is None for value in values):
+        fail(f"{context} : aucune mesure, jour du {day}")
+
+    return (day, *values, int(parsed.timestamp()))
+
+
 def load_csv(db: sqlite3.Connection, path: str, columns: list[str], insert: str, parse,
              duplicate_hint: str = "deux fois le même jour ?") -> int:
     """Verse un CSV à en-tête fixe, une ligne par INSERT. Rend le nombre de lignes."""
@@ -580,6 +638,18 @@ def load_cardio(db: sqlite3.Connection, path: str) -> int:
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         parse_cardio_row,
         duplicate_hint="deux fois la même activité ?",
+    )
+
+
+def load_recovery(db: sqlite3.Connection, path: str) -> int:
+    """Verse la récupération Garmin. Rend le nombre de jours écrits."""
+    return load_csv(
+        db,
+        path,
+        RECOVERY_COLUMNS,
+        "INSERT INTO garmin_recovery (day, hrv_ms, resting_hr, sleep_h, sleep_score, "
+        "vo2max, day_ts) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        parse_recovery_row,
     )
 
 
@@ -771,18 +841,19 @@ def main() -> None:
     parser.add_argument("--repas-mfp", dest="mfp", default=None)
     parser.add_argument("--poids-garmin", dest="garmin", default=None)
     parser.add_argument("--cardio-garmin", dest="cardio", default=None)
+    parser.add_argument("--recup-garmin", dest="recovery", default=None)
     try:
         args = parser.parse_args()
     except SystemExit:
         fail(
             "usage : import_exports.py <dossier des exports> <fichier .db> "
             "[--repas repas.csv] [--repas-mfp mfp.csv] [--poids-garmin poids.csv] "
-            "[--cardio-garmin cardio.csv]"
+            "[--cardio-garmin cardio.csv] [--recup-garmin recuperation.csv]"
         )
 
     exports_dir, db_path = args.exports_dir, args.db_path
     meals_path, mfp_path, garmin_path = args.repas, args.mfp, args.garmin
-    cardio_path = args.cardio
+    cardio_path, recovery_path = args.cardio, args.recovery
     paths = sorted(glob.glob(os.path.join(exports_dir, "*.json")))
     if not paths:
         fail(f"aucun export *.json dans {exports_dir} — dépose-y une sauvegarde Revenant")
@@ -822,6 +893,9 @@ def main() -> None:
         if cardio_path and os.path.exists(cardio_path):
             trained = load_cardio(db, cardio_path)
             print(f"{os.path.basename(cardio_path)} : {trained} activité(s) cardio")
+        if recovery_path and os.path.exists(recovery_path):
+            rested = load_recovery(db, recovery_path)
+            print(f"{os.path.basename(recovery_path)} : {rested} jour(s) de récupération")
 
     orphans = db.execute(
         """
@@ -846,6 +920,7 @@ def main() -> None:
     cardio, cardio_km = db.execute(
         "SELECT COUNT(*), COALESCE(SUM(distance_m), 0) / 1000 FROM garmin_activities"
     ).fetchone()
+    recovery = db.execute("SELECT COUNT(*) FROM garmin_recovery").fetchone()[0]
     db.close()
 
     os.replace(temporary, db_path)
@@ -859,6 +934,7 @@ def main() -> None:
         + (f", {eaten} aliment(s) sur {fed_days} jour(s)" if eaten else "")
         + (f", {garmin} pesée(s) Garmin" if garmin else "")
         + (f", {cardio} activité(s) cardio sur {cardio_km:.0f} km" if cardio else "")
+        + (f", {recovery} jour(s) de récupération" if recovery else "")
     )
 
 

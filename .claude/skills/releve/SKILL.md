@@ -8,7 +8,7 @@ description: Use when the user asks to add a « relevé » or a Revenant export 
 Un « relevé » est un export de l'app, `revenant-AAAA-MM-JJ.json`, déposé à la
 **racine du dépôt**. Grafana ne lit que `grafana/exports/`. La base
 `grafana/data/revenant.db` est **reconstruite en entier** à chaque démarrage du
-service `chargeur`, à partir de cinq sources, toutes ignorées par git.
+service `chargeur`, à partir de six sources, toutes ignorées par git.
 
 | Source | Fichier | Qui l'écrit |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ service `chargeur`, à partir de cinq sources, toutes ignorées par git.
 | Repas MyFitnessPal | `grafana/nutrition/mfp.csv` | `mfp_sync.py`, jours relus réécrits |
 | Balance Garmin | `grafana/garmin/poids.csv` | `garmin_sync.py`, réécrit en entier |
 | Cardio de la montre | `grafana/garmin/cardio.csv` | `garmin_cardio_sync.py`, réécrit en entier |
+| Récupération (VFC, FC de repos, sommeil, VO2max) | `grafana/garmin/recuperation.csv` | `garmin_recup_sync.py`, derniers jours relus |
 
 ## Étapes
 
@@ -36,7 +37,10 @@ tail -n 1 grafana/garmin/poids.csv | cut -d, -f1     # date de la dernière pes�
 # 4. Le cardio de la montre : même règle, et toujours après une sortie.
 tail -n 1 grafana/garmin/cardio.csv | cut -d, -f2    # départ de la dernière sortie
 ~/.local/share/pipx/venvs/garmin-mcp/bin/python grafana/garmin_cardio_sync.py
-# 5. Reconstruire. Toujours -d : sans lui la commande ne rend jamais la main.
+# 5. La récupération de la montre : à chaque relevé, elle change toutes les nuits.
+#    Rapide — elle ne relit que les derniers jours.
+~/.local/share/pipx/venvs/garmin-mcp/bin/python grafana/garmin_recup_sync.py
+# 6. Reconstruire. Toujours -d : sans lui la commande ne rend jamais la main.
 cd grafana && docker compose up -d
 ```
 
@@ -52,7 +56,7 @@ curl -s localhost:3000/api/health
 ```
 
 La dernière ligne du chargeur donne les comptes : exports, séries, pesées,
-aliments, pesées Garmin, activités cardio. Rends-les à l'utilisateur, avec ce qui a changé. Un
+aliments, pesées Garmin, activités cardio, jours de récupération. Rends-les à l'utilisateur, avec ce qui a changé. Un
 `erreur :` dans les logs nomme le fichier et la ligne fautive : corrige la
 source, relance.
 

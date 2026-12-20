@@ -1,0 +1,1000 @@
+{
+  "uid": "revenant-endurance",
+  "title": "Revenant · Endurance",
+  "description": "Le cardio de la montre, lu comme un bloc d'endurance fondamentale : combien de temps, et surtout à quelle intensité. Le plafond se règle en haut de page.",
+  "tags": [
+    "revenant"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-6M",
+    "to": "now"
+  },
+  "timepicker": {},
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "revenant"
+      ],
+      "title": "Revenant",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "fc_ef",
+        "label": "Plafond endurance (bpm)",
+        "type": "textbox",
+        "query": "138",
+        "current": {
+          "selected": false,
+          "text": "138",
+          "value": "138"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "138",
+            "value": "138"
+          }
+        ],
+        "hide": 0,
+        "description": "La fréquence cardiaque moyenne au-dessus de laquelle une sortie n'est plus de l'endurance fondamentale. Un repère personnel : règle-le sur ta zone."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Sorties",
+      "type": "stat",
+      "description": "Activités de cardio sur la période, hors fonte.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT COUNT(*) AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "Temps total",
+      "type": "stat",
+      "description": "Durée cumulée des sorties de la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT SUM(duration_s) / 3600.0 AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT SUM(duration_s) / 3600.0 AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "h",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Part en endurance",
+      "type": "stat",
+      "description": "Part du temps passé dans des sorties dont la FC moyenne reste sous le plafond, parmi les sorties où la montre a mesuré une FC. Un bloc d'endurance fondamentale en veut 80 % ou plus.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT 100.0 * SUM(CASE WHEN avg_hr <= ${fc_ef} THEN duration_s ELSE 0 END) / SUM(duration_s) AS value FROM garmin_activities WHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT 100.0 * SUM(CASE WHEN avg_hr <= ${fc_ef} THEN duration_s ELSE 0 END) / SUM(duration_s) AS value FROM garmin_activities WHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 60
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "FC moyenne des sorties",
+      "type": "stat",
+      "description": "Moyenne pondérée par la durée, sur les sorties où la montre a mesuré une FC.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT SUM(avg_hr * duration_s) / SUM(duration_s) AS value FROM garmin_activities WHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT SUM(avg_hr * duration_s) / SUM(duration_s) AS value FROM garmin_activities WHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: bpm",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Semaines courues",
+      "type": "stat",
+      "description": "Part des semaines de la période avec au moins une sortie. La régularité fait l'endurance, pas la grosse semaine isolée.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT 100.0 * COUNT(DISTINCT week_ts) / MAX(1, ($__to - $__from) / 604800000.0) AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT 100.0 * COUNT(DISTINCT week_ts) / MAX(1, ($__to - $__from) / 604800000.0) AS value FROM garmin_activities WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "green",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "Depuis la dernière sortie",
+      "type": "stat",
+      "description": "Jours écoulés depuis la dernière activité de cardio connue, quelle que soit la période choisie.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM garmin_activities",
+          "rawQueryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM garmin_activities"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: j",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "Minutes par semaine, selon l'intensité",
+      "type": "timeseries",
+      "description": "Le temps de cardio de chaque semaine (lundi), empilé selon la FC moyenne de la sortie : sous le plafond, au-dessus, ou sans FC mesurée. C'est la FC moyenne de la sortie qui classe, pas le temps passé dans chaque zone. Une semaine sans barre est une semaine sans sortie.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT week_ts AS time,\n       SUM(CASE WHEN avg_hr <= ${fc_ef} THEN duration_s ELSE 0 END) / 60.0 AS sous,\n       SUM(CASE WHEN avg_hr > ${fc_ef} THEN duration_s ELSE 0 END) / 60.0 AS dessus,\n       SUM(CASE WHEN avg_hr IS NULL THEN duration_s ELSE 0 END) / 60.0 AS sans\nFROM garmin_activities\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY week_ts\nORDER BY week_ts",
+          "rawQueryText": "SELECT week_ts AS time,\n       SUM(CASE WHEN avg_hr <= ${fc_ef} THEN duration_s ELSE 0 END) / 60.0 AS sous,\n       SUM(CASE WHEN avg_hr > ${fc_ef} THEN duration_s ELSE 0 END) / 60.0 AS dessus,\n       SUM(CASE WHEN avg_hr IS NULL THEN duration_s ELSE 0 END) / 60.0 AS sans\nFROM garmin_activities\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY week_ts\nORDER BY week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "unit": "suffix: min",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sous"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sous le plafond"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dessus"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Au-dessus"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sans"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sans FC"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 8,
+      "title": "Fréquence cardiaque de chaque sortie",
+      "type": "timeseries",
+      "description": "Une sortie, un point pour sa FC moyenne et un pour son maximum. Le pointillé est le plafond d'endurance : une moyenne au-dessus, c'est une sortie qui n'était pas facile.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT started_ts AS time,\n       avg_hr AS moyenne,\n       max_hr AS maximum,\n       ${fc_ef} AS plafond\nFROM garmin_activities\nWHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts",
+          "rawQueryText": "SELECT started_ts AS time,\n       avg_hr AS moyenne,\n       max_hr AS maximum,\n       ${fc_ef} AS plafond\nFROM garmin_activities\nWHERE avg_hr IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "points",
+            "pointSize": 7,
+            "showPoints": "always",
+            "fillOpacity": 0
+          },
+          "unit": "suffix: bpm",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "FC moyenne"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "maximum"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "FC max"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 4
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "plafond"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Plafond"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 9,
+      "title": "Mètres par battement",
+      "type": "timeseries",
+      "description": "La distance parcourue à chaque battement de cœur, sortie par sortie, et sa moyenne sur 5 sorties. Plus haut, mieux : tu vas plus loin pour le même travail du cœur — c'est le progrès que l'endurance fondamentale doit produire, et il se lit ici même quand l'allure ne bouge pas. Course à pied en extérieur seulement, 20 minutes au moins : sur tapis, la distance de la montre est une estimation de l'accéléromètre, et le relief d'un trail fausse la mesure.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT started_ts AS time,\n       distance_m / (avg_hr * duration_s / 60.0) AS sortie,\n       AVG(distance_m / (avg_hr * duration_s / 60.0)) OVER (\n         ORDER BY started_ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\n       ) AS moyenne\nFROM garmin_activities\nWHERE sport = 'running'\n  AND distance_m > 0 AND avg_hr > 0 AND duration_s >= 1200\n  AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts",
+          "rawQueryText": "SELECT started_ts AS time,\n       distance_m / (avg_hr * duration_s / 60.0) AS sortie,\n       AVG(distance_m / (avg_hr * duration_s / 60.0)) OVER (\n         ORDER BY started_ts ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\n       ) AS moyenne\nFROM garmin_activities\nWHERE sport = 'running'\n  AND distance_m > 0 AND avg_hr > 0 AND duration_s >= 1200\n  AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "unit": "suffix: m",
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sortie"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sortie"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 6
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "5 sorties"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "timeFrom": "1y",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 10,
+      "title": "Les sorties",
+      "type": "table",
+      "description": "De la plus récente à la plus ancienne, avec la lecture que le plafond en donne.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT started_at AS \"Départ\",\n       sport AS \"Sport\",\n       duration_s / 60.0 AS \"Durée\",\n       distance_m / 1000.0 AS \"Distance\",\n       avg_hr AS \"FC moyenne\",\n       max_hr AS \"FC max\",\n       CASE\n         WHEN avg_hr IS NULL THEN 'sans FC'\n         WHEN avg_hr <= ${fc_ef} THEN 'endurance'\n         ELSE 'au-dessus'\n       END AS \"Lecture\"\nFROM garmin_activities\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts DESC",
+          "rawQueryText": "SELECT started_at AS \"Départ\",\n       sport AS \"Sport\",\n       duration_s / 60.0 AS \"Durée\",\n       distance_m / 1000.0 AS \"Distance\",\n       avg_hr AS \"FC moyenne\",\n       max_hr AS \"FC max\",\n       CASE\n         WHEN avg_hr IS NULL THEN 'sans FC'\n         WHEN avg_hr <= ${fc_ef} THEN 'endurance'\n         ELSE 'au-dessus'\n       END AS \"Lecture\"\nFROM garmin_activities\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY started_ts DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Durée"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: min"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Distance"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: km"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FC moyenne"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bpm"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FC max"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bpm"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lecture"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "endurance": {
+                        "color": "green",
+                        "index": 0
+                      },
+                      "au-dessus": {
+                        "color": "red",
+                        "index": 1
+                      },
+                      "sans FC": {
+                        "color": "text",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 10
+      }
+    }
+  ]
+}

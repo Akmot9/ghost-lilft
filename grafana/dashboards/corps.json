@@ -1,0 +1,1110 @@
+{
+  "uid": "revenant-corps",
+  "title": "Revenant · Corps et assiette",
+  "description": "Le poids et la composition lus sur la balance Garmin, face à ce que tu manges. Le tableau « Revenant » garde les pesées saisies dans l'app.",
+  "tags": [
+    "revenant"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-6M",
+    "to": "now"
+  },
+  "timepicker": {},
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "revenant"
+      ],
+      "title": "Revenant",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "objectif_kcal",
+        "label": "Objectif kcal",
+        "type": "textbox",
+        "query": "2700",
+        "current": {
+          "selected": false,
+          "text": "2700",
+          "value": "2700"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "2700",
+            "value": "2700"
+          }
+        ],
+        "hide": 0,
+        "description": "La ligne pointillée du panneau « Calories par jour ». Un repère, pas une prescription : à régler selon ta phase."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Poids",
+      "type": "stat",
+      "description": "La dernière pesée de la balance sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT kilograms AS value FROM garmin_weights WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1",
+          "rawQueryText": "SELECT kilograms AS value FROM garmin_weights WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "kg",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "Écart sur la période",
+      "type": "stat",
+      "description": "Entre la moyenne des 7 premiers jours pesés et celle des 7 derniers : deux pesées isolées ne font pas une tendance.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH p AS (\n  SELECT kilograms, day_ts,\n         MIN(day_ts) OVER () AS debut, MAX(day_ts) OVER () AS fin\n  FROM garmin_weights WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT (SELECT AVG(kilograms) FROM p WHERE day_ts >= fin - 6 * 86400)\n     - (SELECT AVG(kilograms) FROM p WHERE day_ts <= debut + 6 * 86400) AS value",
+          "rawQueryText": "WITH p AS (\n  SELECT kilograms, day_ts,\n         MIN(day_ts) OVER () AS debut, MAX(day_ts) OVER () AS fin\n  FROM garmin_weights WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT (SELECT AVG(kilograms) FROM p WHERE day_ts >= fin - 6 * 86400)\n     - (SELECT AVG(kilograms) FROM p WHERE day_ts <= debut + 6 * 86400) AS value"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "kg",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Masse grasse",
+      "type": "stat",
+      "description": "La dernière mesure de la balance sur la période. Une impédancemétrie : fiable pour la tendance, pas pour la valeur.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT body_fat_pct AS value FROM garmin_weights WHERE body_fat_pct IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1",
+          "rawQueryText": "SELECT body_fat_pct AS value FROM garmin_weights WHERE body_fat_pct IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Masse musculaire",
+      "type": "stat",
+      "description": "La dernière mesure de la balance sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT muscle_kg AS value FROM garmin_weights WHERE muscle_kg IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1",
+          "rawQueryText": "SELECT muscle_kg AS value FROM garmin_weights WHERE muscle_kg IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "kg",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Depuis la dernière pesée",
+      "type": "stat",
+      "description": "Jours écoulés depuis la dernière pesée connue de la balance, quelle que soit la période. Au-delà d'une semaine, les chiffres d'à côté datent.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM garmin_weights",
+          "rawQueryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM garmin_weights"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: j",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 8
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "Protéines par kilo",
+      "type": "stat",
+      "description": "Moyenne des jours tenus sur la période, rapportée au poids le plus récent à chaque date. Repère pour la force : 1,6 à 2 g par kilo.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(n.protein_g / (\n         SELECT kilograms FROM garmin_weights g\n         WHERE g.day_ts <= n.day_ts ORDER BY g.day_ts DESC LIMIT 1)) AS value\nFROM nutrition_days n\nWHERE n.protein_g IS NOT NULL AND n.day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT AVG(n.protein_g / (\n         SELECT kilograms FROM garmin_weights g\n         WHERE g.day_ts <= n.day_ts ORDER BY g.day_ts DESC LIMIT 1)) AS value\nFROM nutrition_days n\nWHERE n.protein_g IS NOT NULL AND n.day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "noValue": "—",
+          "unit": "suffix: g/kg",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.2
+              },
+              {
+                "color": "green",
+                "value": 1.6
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "Poids",
+      "type": "timeseries",
+      "description": "Chaque pesée de la balance en points, sa moyenne sur les 7 jours qui précèdent en trait plein — c'est elle qui dit la tendance — et les pesées saisies dans l'app, à part.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       kilograms AS balance,\n       AVG(kilograms) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne\nFROM garmin_weights\nWHERE day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       kilograms AS balance,\n       AVG(kilograms) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne\nFROM garmin_weights\nWHERE day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "B",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time, kilograms AS app\nFROM body_weights\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time, kilograms AS app\nFROM body_weights\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "unit": "kg",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "balance"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Balance"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "7 jours"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "app"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "App"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 8
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 8,
+      "title": "Composition",
+      "type": "timeseries",
+      "description": "Masse grasse (axe de gauche) et masse musculaire (axe de droite), en moyenne sur les 7 jours qui précèdent : la mesure d'un jour dépend trop de l'hydratation pour se lire seule.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       AVG(body_fat_pct) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS grasse,\n       AVG(muscle_kg) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS muscle\nFROM garmin_weights\nWHERE body_fat_pct IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       AVG(body_fat_pct) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS grasse,\n       AVG(muscle_kg) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS muscle\nFROM garmin_weights\nWHERE body_fat_pct IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "grasse"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Masse grasse"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "muscle"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Masse musculaire"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 9,
+      "title": "Assiette",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 10,
+      "title": "Calories par jour",
+      "type": "timeseries",
+      "description": "Ce que tu as mangé chaque jour tenu dans un journal (à la main ou MyFitnessPal). La ligne pointillée est l'objectif réglé en haut de page. Un jour sans barre n'a pas été tenu : ce n'est pas un jour de jeûne.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       calories AS kcal,\n       ${objectif_kcal} AS objectif\nFROM nutrition_days\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       calories AS kcal,\n       ${objectif_kcal} AS objectif\nFROM nutrition_days\nWHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "unit": "suffix: kcal",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "kcal"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mangé"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "objectif"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Objectif"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 11,
+      "title": "Protéines par kilo de poids de corps",
+      "type": "timeseries",
+      "description": "Les protéines du jour divisées par le poids le plus récent à cette date. Les deux pointillés bornent le repère habituel pour la force, 1,6 à 2 g par kilo. Un aliment saisi sans macros ne compte pas : le jour est alors une borne basse.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT n.day_ts AS time,\n       n.protein_g / (\n         SELECT kilograms FROM garmin_weights g\n         WHERE g.day_ts <= n.day_ts ORDER BY g.day_ts DESC LIMIT 1) AS proteines,\n       1.6 AS bas,\n       2.0 AS haut\nFROM nutrition_days n\nWHERE n.protein_g IS NOT NULL AND n.day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY n.day_ts",
+          "rawQueryText": "SELECT n.day_ts AS time,\n       n.protein_g / (\n         SELECT kilograms FROM garmin_weights g\n         WHERE g.day_ts <= n.day_ts ORDER BY g.day_ts DESC LIMIT 1) AS proteines,\n       1.6 AS bas,\n       2.0 AS haut\nFROM nutrition_days n\nWHERE n.protein_g IS NOT NULL AND n.day_ts BETWEEN $__from / 1000 AND $__to / 1000\nORDER BY n.day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "unit": "suffix: g/kg",
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "proteines"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Protéines"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1,6 g/kg"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "haut"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "2 g/kg"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ]
+}

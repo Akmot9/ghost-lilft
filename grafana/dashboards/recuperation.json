@@ -1,0 +1,1343 @@
+{
+  "uid": "revenant-recuperation",
+  "title": "Revenant · Récupération",
+  "description": "Ce que l'entraînement coûte, lu par la montre la nuit : VFC, fréquence cardiaque de repos, sommeil, VO2max. Tiré de Garmin Connect par garmin_recup_sync.py.",
+  "tags": [
+    "revenant"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "revenant"
+      ],
+      "title": "Revenant",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "vfc_bas",
+        "label": "VFC, bas de zone (ms)",
+        "type": "textbox",
+        "query": "45",
+        "current": {
+          "selected": false,
+          "text": "45",
+          "value": "45"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "45",
+            "value": "45"
+          }
+        ],
+        "hide": 0,
+        "description": "Le bas de ta zone normale de VFC d'après Garmin Connect. Elle se recalcule avec le temps : recopie ici celle que Connect affiche."
+      },
+      {
+        "name": "vfc_haut",
+        "label": "VFC, haut de zone (ms)",
+        "type": "textbox",
+        "query": "64",
+        "current": {
+          "selected": false,
+          "text": "64",
+          "value": "64"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "64",
+            "value": "64"
+          }
+        ],
+        "hide": 0,
+        "description": "Le haut de ta zone normale de VFC d'après Garmin Connect."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "VFC sur 7 jours",
+      "type": "stat",
+      "description": "Moyenne des nuits mesurées sur les sept derniers jours de la période. C'est le chiffre que Garmin suit pour dire « équilibré » ou « déséquilibré ».",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day_ts > $__to / 1000 - 7 * 86400 AND day_ts <= $__to / 1000",
+          "rawQueryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day_ts > $__to / 1000 - 7 * 86400 AND day_ts <= $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "ms",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 42
+              },
+              {
+                "color": "green",
+                "value": 45
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "VFC sur la période",
+      "type": "stat",
+      "description": "Moyenne de toutes les nuits mesurées de la période : le niveau de fond, à comparer aux sept derniers jours.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "ms",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "FC de repos sur 7 jours",
+      "type": "stat",
+      "description": "Moyenne des sept derniers jours de la période. Elle monte avec la fatigue, le manque de sommeil ou une maladie qui couve, et descend avec la forme.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(resting_hr) AS value FROM garmin_recovery WHERE day_ts > $__to / 1000 - 7 * 86400 AND day_ts <= $__to / 1000",
+          "rawQueryText": "SELECT AVG(resting_hr) AS value FROM garmin_recovery WHERE day_ts > $__to / 1000 - 7 * 86400 AND day_ts <= $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: bpm",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Sommeil moyen",
+      "type": "stat",
+      "description": "Durée moyenne des nuits mesurées sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(sleep_h) AS value FROM garmin_recovery WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT AVG(sleep_h) AS value FROM garmin_recovery WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "h",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 6
+              },
+              {
+                "color": "green",
+                "value": 7
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Nuits de moins de 6 h",
+      "type": "stat",
+      "description": "Part des nuits mesurées de la période qui font moins de six heures. Ce sont elles qui font chuter la VFC — voir le tableau plus bas.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT 100.0 * SUM(sleep_h < 6) / COUNT(*) AS value FROM garmin_recovery WHERE sleep_h IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT 100.0 * SUM(sleep_h < 6) / COUNT(*) AS value FROM garmin_recovery WHERE sleep_h IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 15
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "VO2max",
+      "type": "stat",
+      "description": "La dernière estimation de la période. Garmin ne la refait que les jours de sortie : sans courir, elle ne bouge pas.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT vo2max AS value FROM garmin_recovery WHERE vo2max IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1",
+          "rawQueryText": "SELECT vo2max AS value FROM garmin_recovery WHERE vo2max IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000 ORDER BY day_ts DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "VFC nocturne",
+      "type": "timeseries",
+      "description": "Chaque nuit en points, et sa moyenne sur les 7 jours qui précèdent en trait plein — c'est elle qui dit la tendance, une nuit seule dit surtout l'heure du coucher. Les deux pointillés bornent ta zone normale, réglée en haut de page.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       hrv_ms AS nuit,\n       AVG(hrv_ms) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne,\n       ${vfc_bas} AS bas,\n       ${vfc_haut} AS haut\nFROM garmin_recovery\nWHERE hrv_ms IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       hrv_ms AS nuit,\n       AVG(hrv_ms) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne,\n       ${vfc_bas} AS bas,\n       ${vfc_haut} AS haut\nFROM garmin_recovery\nWHERE hrv_ms IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "unit": "ms",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nuit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Nuit"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "7 jours"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Bas de zone"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "haut"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Haut de zone"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 8,
+      "title": "Fréquence cardiaque de repos",
+      "type": "timeseries",
+      "description": "Chaque jour en points, et la moyenne sur 7 jours. À lire avec la VFC : une FC de repos qui monte pendant que la VFC descend, c'est de la fatigue qui s'accumule.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       resting_hr AS jour,\n       AVG(resting_hr) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne\nFROM garmin_recovery\nWHERE resting_hr IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       resting_hr AS jour,\n       AVG(resting_hr) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne\nFROM garmin_recovery\nWHERE resting_hr IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "unit": "suffix: bpm",
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "jour"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Jour"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 5
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "7 jours"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "id": 9,
+      "title": "Sommeil",
+      "type": "timeseries",
+      "description": "Les heures dormies chaque nuit, et la moyenne sur 7 jours. Le pointillé est à six heures : en dessous, la nuit compte comme courte dans le tableau d'à côté.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time,\n       sleep_h AS nuit,\n       AVG(sleep_h) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne,\n       6 AS courte\nFROM garmin_recovery\nWHERE sleep_h IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time,\n       sleep_h AS nuit,\n       AVG(sleep_h) OVER (ORDER BY day_ts RANGE BETWEEN 518400 PRECEDING AND CURRENT ROW) AS moyenne,\n       6 AS courte\nFROM garmin_recovery\nWHERE sleep_h IS NOT NULL\n  AND day_ts BETWEEN $__from / 1000 - 518400 AND $__to / 1000\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "unit": "h",
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nuit"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Nuit"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyenne"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "7 jours"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "courte"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "6 h"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 14,
+        "h": 9
+      }
+    },
+    {
+      "id": 10,
+      "title": "Ce que vaut une nuit",
+      "type": "table",
+      "description": "La VFC et la FC de repos mesurées au réveil, selon la durée de la nuit, sur la période choisie. Si l'écart entre les lignes est net, le premier levier sur ta VFC n'est pas l'entraînement.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT CASE\n         WHEN sleep_h < 6 THEN 'moins de 6 h'\n         WHEN sleep_h < 7.5 THEN '6 h à 7 h 30'\n         ELSE '7 h 30 et plus'\n       END AS \"Nuit\",\n       COUNT(*) AS \"Nuits\",\n       AVG(hrv_ms) AS \"VFC moyenne\",\n       AVG(resting_hr) AS \"FC de repos\"\nFROM garmin_recovery\nWHERE sleep_h IS NOT NULL AND hrv_ms IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY 1\nORDER BY MIN(sleep_h)",
+          "rawQueryText": "SELECT CASE\n         WHEN sleep_h < 6 THEN 'moins de 6 h'\n         WHEN sleep_h < 7.5 THEN '6 h à 7 h 30'\n         ELSE '7 h 30 et plus'\n       END AS \"Nuit\",\n       COUNT(*) AS \"Nuits\",\n       AVG(hrv_ms) AS \"VFC moyenne\",\n       AVG(resting_hr) AS \"FC de repos\"\nFROM garmin_recovery\nWHERE sleep_h IS NOT NULL AND hrv_ms IS NOT NULL AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY 1\nORDER BY MIN(sleep_h)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VFC moyenne"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FC de repos"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bpm"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 14,
+        "w": 10,
+        "h": 9
+      }
+    },
+    {
+      "id": 11,
+      "title": "Charge et VFC, semaine par semaine",
+      "type": "timeseries",
+      "description": "Ce que tu as fait — minutes de cardio et séries de fonte, en barres — face à la VFC moyenne de la semaine, en trait (axe de droite). La question : est-ce que les semaines chargées font baisser la VFC, ou est-ce qu'elle bouge pour d'autres raisons ?",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH recup AS (\n  SELECT CAST(strftime('%s', date(day, 'weekday 0', '-6 days')) AS INTEGER) AS week_ts,\n         AVG(hrv_ms) AS vfc\n  FROM garmin_recovery\n  WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\n  GROUP BY 1\n),\ncardio AS (SELECT week_ts, SUM(duration_s) / 60.0 AS minutes FROM garmin_activities GROUP BY week_ts),\nfonte AS (SELECT week_ts, COUNT(*) AS series FROM working_sets GROUP BY week_ts)\nSELECT r.week_ts AS time,\n       COALESCE(c.minutes, 0) AS cardio,\n       COALESCE(f.series, 0) AS fonte,\n       r.vfc AS vfc\nFROM recup r\nLEFT JOIN cardio c ON c.week_ts = r.week_ts\nLEFT JOIN fonte f ON f.week_ts = r.week_ts\nORDER BY r.week_ts",
+          "rawQueryText": "WITH recup AS (\n  SELECT CAST(strftime('%s', date(day, 'weekday 0', '-6 days')) AS INTEGER) AS week_ts,\n         AVG(hrv_ms) AS vfc\n  FROM garmin_recovery\n  WHERE day_ts BETWEEN $__from / 1000 AND $__to / 1000\n  GROUP BY 1\n),\ncardio AS (SELECT week_ts, SUM(duration_s) / 60.0 AS minutes FROM garmin_activities GROUP BY week_ts),\nfonte AS (SELECT week_ts, COUNT(*) AS series FROM working_sets GROUP BY week_ts)\nSELECT r.week_ts AS time,\n       COALESCE(c.minutes, 0) AS cardio,\n       COALESCE(f.series, 0) AS fonte,\n       r.vfc AS vfc\nFROM recup r\nLEFT JOIN cardio c ON c.week_ts = r.week_ts\nLEFT JOIN fonte f ON f.week_ts = r.week_ts\nORDER BY r.week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cardio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cardio (minutes)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fonte"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fonte (séries)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vfc"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "VFC moyenne"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 14,
+        "h": 9
+      }
+    },
+    {
+      "id": 12,
+      "title": "VO2max",
+      "type": "timeseries",
+      "description": "L'estimation de la montre, un point par jour où elle l'a refaite. Sur un an, quelle que soit la période choisie en haut : elle bouge lentement.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT day_ts AS time, vo2max AS vo2max\nFROM garmin_recovery\nWHERE vo2max IS NOT NULL\nORDER BY day_ts",
+          "rawQueryText": "SELECT day_ts AS time, vo2max AS vo2max\nFROM garmin_recovery\nWHERE vo2max IS NOT NULL\nORDER BY day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": true,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 5
+          },
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vo2max"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "VO2max"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "timeFrom": "1y",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 23,
+        "w": 10,
+        "h": 9
+      }
+    }
+  ]
+}

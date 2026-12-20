@@ -28,6 +28,7 @@ services:
       python /import_exports.py /exports /data/revenant.db
         --repas /nutrition/repas.csv --repas-mfp /nutrition/mfp.csv
         --poids-garmin /garmin/poids.csv --cardio-garmin /garmin/cardio.csv
+        --recup-garmin /garmin/recuperation.csv
 
   grafana:
     image: grafana/grafana:12.2.0

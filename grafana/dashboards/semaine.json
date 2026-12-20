@@ -1,0 +1,866 @@
+{
+  "uid": "revenant-semaine",
+  "title": "Revenant · Semaine",
+  "description": "La semaine en cours d'un coup d'œil : ce qui est fait, ce que ça coûte, et si les sources sont à jour. Ne dépend pas de la période choisie en haut.",
+  "tags": [
+    "revenant"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "revenant"
+      ],
+      "title": "Revenant",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "fc_ef",
+        "label": "Plafond endurance (bpm)",
+        "type": "textbox",
+        "query": "138",
+        "current": {
+          "selected": false,
+          "text": "138",
+          "value": "138"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "138",
+            "value": "138"
+          }
+        ],
+        "hide": 0,
+        "description": "La fréquence cardiaque moyenne au-dessus de laquelle une sortie n'est plus de l'endurance fondamentale. Un repère personnel : règle-le sur ta zone."
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Séances de fonte",
+      "type": "stat",
+      "description": "Journées avec au moins une série de travail depuis lundi. Vert à trois : Upper A, Lower, Upper B.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(DISTINCT day) AS value FROM working_sets WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)",
+          "rawQueryText": "SELECT COUNT(DISTINCT day) AS value FROM working_sets WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "Sorties de cardio",
+      "type": "stat",
+      "description": "Activités mesurées par la montre depuis lundi, hors fonte.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)",
+          "rawQueryText": "SELECT COUNT(*) AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "green",
+                "value": 3
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Minutes en endurance",
+      "type": "stat",
+      "description": "Durée des sorties de la semaine dont la FC moyenne reste sous le plafond réglé en haut. C'est la FC moyenne de la sortie qui classe, pas le temps passé dans chaque zone : une sortie facile avec un sprint final reste classée facile.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COALESCE(SUM(duration_s), 0) / 60.0 AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) AND avg_hr <= ${fc_ef}",
+          "rawQueryText": "SELECT COALESCE(SUM(duration_s), 0) / 60.0 AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) AND avg_hr <= ${fc_ef}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: min",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Minutes au-dessus",
+      "type": "stat",
+      "description": "Durée des sorties de la semaine dont la FC moyenne dépasse le plafond. Ce n'est pas interdit — c'est ce qui coûte en récupération.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COALESCE(SUM(duration_s), 0) / 60.0 AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) AND avg_hr > ${fc_ef}",
+          "rawQueryText": "SELECT COALESCE(SUM(duration_s), 0) / 60.0 AS value FROM garmin_activities WHERE week_ts = CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) AND avg_hr > ${fc_ef}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: min",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "VFC, 7 derniers jours",
+      "type": "stat",
+      "description": "Moyenne de la VFC nocturne sur les sept derniers jours mesurés. Sous 45 ms, tu es sous ta zone normale Garmin (45–64 ms).",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day >= date('now', '-6 days')",
+          "rawQueryText": "SELECT AVG(hrv_ms) AS value FROM garmin_recovery WHERE day >= date('now', '-6 days')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "ms",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 42
+              },
+              {
+                "color": "green",
+                "value": 45
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "Sommeil, 7 dernières nuits",
+      "type": "stat",
+      "description": "Durée moyenne des nuits mesurées sur sept jours.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT AVG(sleep_h) AS value FROM garmin_recovery WHERE day >= date('now', '-6 days')",
+          "rawQueryText": "SELECT AVG(sleep_h) AS value FROM garmin_recovery WHERE day >= date('now', '-6 days')"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "h",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 6
+              },
+              {
+                "color": "green",
+                "value": 7
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "Jour par jour",
+      "type": "table",
+      "description": "La semaine du lundi au dimanche : la fonte de l'app, le cardio de la montre, et la nuit qui a précédé chaque journée. Une case vide est une absence de mesure, pas un zéro.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH RECURSIVE jours(d) AS (\n  SELECT date('now', 'weekday 0', '-6 days')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM jours WHERE d < date('now', 'weekday 0')\n),\nfonte AS (\n  SELECT day, COUNT(*) AS series, SUM(volume) AS volume FROM working_sets GROUP BY day\n),\ncardio AS (\n  SELECT day, SUM(duration_s) / 60.0 AS minutes,\n         SUM(avg_hr * duration_s) / SUM(CASE WHEN avg_hr IS NOT NULL THEN duration_s END) AS fc\n  FROM garmin_activities GROUP BY day\n)\nSELECT CASE strftime('%w', j.d)\n         WHEN '1' THEN 'lundi' WHEN '2' THEN 'mardi' WHEN '3' THEN 'mercredi'\n         WHEN '4' THEN 'jeudi' WHEN '5' THEN 'vendredi' WHEN '6' THEN 'samedi' ELSE 'dimanche'\n       END || ' ' || CAST(strftime('%d', j.d) AS INTEGER) AS \"Jour\",\n       f.series AS \"Séries de fonte\",\n       f.volume AS \"Volume\",\n       c.minutes AS \"Cardio\",\n       c.fc AS \"FC moyenne\",\n       r.sleep_h AS \"Sommeil\",\n       r.hrv_ms AS \"VFC\",\n       r.resting_hr AS \"FC de repos\"\nFROM jours j\nLEFT JOIN fonte f ON f.day = j.d\nLEFT JOIN cardio c ON c.day = j.d\nLEFT JOIN garmin_recovery r ON r.day = j.d\nORDER BY j.d",
+          "rawQueryText": "WITH RECURSIVE jours(d) AS (\n  SELECT date('now', 'weekday 0', '-6 days')\n  UNION ALL\n  SELECT date(d, '+1 day') FROM jours WHERE d < date('now', 'weekday 0')\n),\nfonte AS (\n  SELECT day, COUNT(*) AS series, SUM(volume) AS volume FROM working_sets GROUP BY day\n),\ncardio AS (\n  SELECT day, SUM(duration_s) / 60.0 AS minutes,\n         SUM(avg_hr * duration_s) / SUM(CASE WHEN avg_hr IS NOT NULL THEN duration_s END) AS fc\n  FROM garmin_activities GROUP BY day\n)\nSELECT CASE strftime('%w', j.d)\n         WHEN '1' THEN 'lundi' WHEN '2' THEN 'mardi' WHEN '3' THEN 'mercredi'\n         WHEN '4' THEN 'jeudi' WHEN '5' THEN 'vendredi' WHEN '6' THEN 'samedi' ELSE 'dimanche'\n       END || ' ' || CAST(strftime('%d', j.d) AS INTEGER) AS \"Jour\",\n       f.series AS \"Séries de fonte\",\n       f.volume AS \"Volume\",\n       c.minutes AS \"Cardio\",\n       c.fc AS \"FC moyenne\",\n       r.sleep_h AS \"Sommeil\",\n       r.hrv_ms AS \"VFC\",\n       r.resting_hr AS \"FC de repos\"\nFROM jours j\nLEFT JOIN fonte f ON f.day = j.d\nLEFT JOIN cardio c ON c.day = j.d\nLEFT JOIN garmin_recovery r ON r.day = j.d\nORDER BY j.d"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Volume"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cardio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: min"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FC moyenne"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bpm"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Sommeil"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "h"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "VFC"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FC de repos"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: bpm"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 14,
+        "h": 9
+      }
+    },
+    {
+      "id": 8,
+      "title": "Fraîcheur des sources",
+      "type": "table",
+      "description": "Le dernier jour connu de chaque source. Un tableau de bord qui s'affiche ne dit pas que ses données sont récentes : c'est ici que ça se lit. Les séries viennent des exports de l'app, tout le reste des relevés Garmin et du journal des repas.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT source AS \"Source\", dernier AS \"Dernier jour\",\n       CAST(julianday(date('now')) - julianday(dernier) AS INTEGER) AS \"Il y a\"\nFROM (\n  SELECT 1 AS rang, 'Séries (export de l''app)' AS source, MAX(day) AS dernier FROM sets\n  UNION ALL SELECT 2, 'Cardio (montre)', MAX(day) FROM garmin_activities\n  UNION ALL SELECT 3, 'Récupération (montre)', MAX(day) FROM garmin_recovery\n  UNION ALL SELECT 4, 'Pesée (balance)', MAX(day) FROM garmin_weights\n  UNION ALL SELECT 5, 'Repas', MAX(day) FROM meals\n)\nORDER BY rang",
+          "rawQueryText": "SELECT source AS \"Source\", dernier AS \"Dernier jour\",\n       CAST(julianday(date('now')) - julianday(dernier) AS INTEGER) AS \"Il y a\"\nFROM (\n  SELECT 1 AS rang, 'Séries (export de l''app)' AS source, MAX(day) AS dernier FROM sets\n  UNION ALL SELECT 2, 'Cardio (montre)', MAX(day) FROM garmin_activities\n  UNION ALL SELECT 3, 'Récupération (montre)', MAX(day) FROM garmin_recovery\n  UNION ALL SELECT 4, 'Pesée (balance)', MAX(day) FROM garmin_weights\n  UNION ALL SELECT 5, 'Repas', MAX(day) FROM meals\n)\nORDER BY rang"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Il y a"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: j"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 4
+                    },
+                    {
+                      "color": "red",
+                      "value": 15
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 10,
+        "h": 9
+      }
+    },
+    {
+      "id": 9,
+      "title": "Douze dernières semaines",
+      "type": "timeseries",
+      "description": "Journées de fonte et sorties de cardio, semaine par semaine, avec la VFC moyenne de la semaine en regard (axe de droite). Une semaine sans rien compte pour zéro : un trou se voit. La dernière barre est la semaine en cours, pas finie.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH RECURSIVE semaines(w) AS (\n  SELECT CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) - 11 * 604800\n  UNION ALL\n  SELECT w + 604800 FROM semaines WHERE w + 604800 <= CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)\n),\nfonte AS (SELECT week_ts, COUNT(DISTINCT day) AS n FROM working_sets GROUP BY week_ts),\ncardio AS (SELECT week_ts, COUNT(*) AS n FROM garmin_activities GROUP BY week_ts),\nrecup AS (\n  SELECT CAST(strftime('%s', date(day, 'weekday 0', '-6 days')) AS INTEGER) AS week_ts,\n         AVG(hrv_ms) AS vfc\n  FROM garmin_recovery GROUP BY 1\n)\nSELECT s.w AS time,\n       COALESCE(f.n, 0) AS fonte,\n       COALESCE(c.n, 0) AS cardio,\n       r.vfc AS vfc\nFROM semaines s\nLEFT JOIN fonte f ON f.week_ts = s.w\nLEFT JOIN cardio c ON c.week_ts = s.w\nLEFT JOIN recup r ON r.week_ts = s.w\nORDER BY s.w",
+          "rawQueryText": "WITH RECURSIVE semaines(w) AS (\n  SELECT CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER) - 11 * 604800\n  UNION ALL\n  SELECT w + 604800 FROM semaines WHERE w + 604800 <= CAST(strftime('%s', date('now', 'weekday 0', '-6 days')) AS INTEGER)\n),\nfonte AS (SELECT week_ts, COUNT(DISTINCT day) AS n FROM working_sets GROUP BY week_ts),\ncardio AS (SELECT week_ts, COUNT(*) AS n FROM garmin_activities GROUP BY week_ts),\nrecup AS (\n  SELECT CAST(strftime('%s', date(day, 'weekday 0', '-6 days')) AS INTEGER) AS week_ts,\n         AVG(hrv_ms) AS vfc\n  FROM garmin_recovery GROUP BY 1\n)\nSELECT s.w AS time,\n       COALESCE(f.n, 0) AS fonte,\n       COALESCE(c.n, 0) AS cardio,\n       r.vfc AS vfc\nFROM semaines s\nLEFT JOIN fonte f ON f.week_ts = s.w\nLEFT JOIN cardio c ON c.week_ts = s.w\nLEFT JOIN recup r ON r.week_ts = s.w\nORDER BY s.w",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fonte"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Journées de fonte"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cardio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sorties de cardio"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vfc"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "VFC moyenne"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "timeFrom": "12w",
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 9
+      }
+    }
+  ]
+}

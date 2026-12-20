@@ -1,0 +1,1707 @@
+{
+  "uid": "revenant-musculation",
+  "title": "Revenant · Musculation",
+  "description": "Ce que tes séries racontent au-delà du volume : quels exercices progressent, quels muscles travaillent assez, à quelle intensité, et quand tombent les records. Le tableau « Revenant » garde le détail série par série.",
+  "tags": [
+    "revenant"
+  ],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-6M",
+    "to": "now"
+  },
+  "timepicker": {},
+  "fiscalYearStartMonth": 0,
+  "liveNow": false,
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "revenant"
+      ],
+      "title": "Revenant",
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false,
+      "icon": "external link"
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "seance",
+        "label": "Séance",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "revenant-sqlite"
+        },
+        "query": "SELECT name AS __text, slug AS __value FROM seances ORDER BY position",
+        "definition": "SELECT name AS __text, slug AS __value FROM seances ORDER BY position",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "sort": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      },
+      {
+        "name": "exercice",
+        "label": "Exercice",
+        "type": "query",
+        "datasource": {
+          "type": "frser-sqlite-datasource",
+          "uid": "revenant-sqlite"
+        },
+        "query": "SELECT DISTINCT name AS __text, slug AS __value FROM exercises WHERE seance_slug IN (${seance:sqlstring}) ORDER BY name",
+        "definition": "SELECT DISTINCT name AS __text, slug AS __value FROM exercises WHERE seance_slug IN (${seance:sqlstring}) ORDER BY name",
+        "refresh": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": null,
+        "sort": 0,
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Journées d'entraînement",
+      "type": "stat",
+      "description": "Jours avec au moins une série de travail sur la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(DISTINCT w.day) AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT COUNT(DISTINCT w.day) AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "Séries de travail",
+      "type": "stat",
+      "description": "Hors échauffement, sur la période et les filtres.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT COUNT(*) AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT COUNT(*) AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Tonnage",
+      "type": "stat",
+      "description": "Somme reps × charge des séries de travail, en tonnes.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT SUM(w.volume) / 1000.0 AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000",
+          "rawQueryText": "SELECT SUM(w.volume) / 1000.0 AS value FROM working_sets w WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring}) AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1,
+          "noValue": "—",
+          "unit": "suffix: t",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Exercices en progrès",
+      "type": "stat",
+      "description": "Part des exercices vus au moins deux fois dont le dernier 1RM estimé dépasse le premier de la période.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nbornes AS (\n  SELECT seance_slug, exercise_slug, COUNT(*) AS n,\n         MIN(CASE WHEN rang_debut = 1 THEN rm END) AS premier,\n         MIN(CASE WHEN rang_fin = 1 THEN rm END) AS dernier\n  FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS rang_debut,\n               ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts DESC) AS rang_fin\n        FROM jours)\n  GROUP BY seance_slug, exercise_slug\n)\nSELECT 100.0 * SUM(dernier > premier) / COUNT(*) AS value FROM bornes WHERE n >= 2",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nbornes AS (\n  SELECT seance_slug, exercise_slug, COUNT(*) AS n,\n         MIN(CASE WHEN rang_debut = 1 THEN rm END) AS premier,\n         MIN(CASE WHEN rang_fin = 1 THEN rm END) AS dernier\n  FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS rang_debut,\n               ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts DESC) AS rang_fin\n        FROM jours)\n  GROUP BY seance_slug, exercise_slug\n)\nSELECT 100.0 * SUM(dernier > premier) / COUNT(*) AS value FROM bornes WHERE n >= 2"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "percent",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 40
+              },
+              {
+                "color": "green",
+                "value": 60
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Records battus",
+      "type": "stat",
+      "description": "Journées où un exercice a dépassé son meilleur 1RM estimé de tout l'historique. La toute première séance d'un exercice ne compte pas : elle n'avait rien à battre.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT COUNT(*) AS value FROM records",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT COUNT(*) AS value FROM records"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 6,
+      "title": "Depuis la dernière séance",
+      "type": "stat",
+      "description": "Jours écoulés depuis la dernière série connue, quelle que soit la période. Ce chiffre dépend du dernier export de l'app déposé dans exports/.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM working_sets",
+          "rawQueryText": "SELECT CAST(julianday(date('now')) - julianday(MAX(day)) AS INTEGER) AS value FROM working_sets"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "noValue": "—",
+          "unit": "suffix: j",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "auto",
+        "wideLayout": true
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 7,
+      "title": "Bilan par exercice",
+      "type": "table",
+      "description": "Un exercice par ligne, du plus en progrès au plus en recul. Le 1RM estimé (Epley, charge × (1 + reps ÷ 30)) met sur la même échelle un 6 × 84 et un 12 × 68 ; il est pris sur la meilleure série de chaque journée, hors échauffement, hors décharge, et sur 15 répétitions au plus. Pour un exercice au poids du corps, la charge compte le poids de corps. « × poids de corps » rapporte le meilleur 1RM à ta dernière pesée : c'est ce qui permet de comparer ta force à des repères extérieurs.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nrangs AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS rang_debut,\n         ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts DESC) AS rang_fin\n  FROM jours\n),\nmeilleures AS (\n  SELECT seance_slug, exercise_slug, reps || ' × ' || CAST(weight AS INTEGER) || ' kg' AS serie, MAX(rm)\n  FROM jours GROUP BY seance_slug, exercise_slug\n)\nSELECT r.exercice AS \"Exercice\",\n       COUNT(*) AS \"Séances\",\n       MIN(CASE WHEN r.rang_debut = 1 THEN r.rm END) AS \"Premier 1RM\",\n       MAX(r.rm) AS \"Meilleur 1RM\",\n       MIN(CASE WHEN r.rang_fin = 1 THEN r.rm END) AS \"Dernier 1RM\",\n       CASE WHEN COUNT(*) >= 2 THEN\n         100.0 * (MIN(CASE WHEN r.rang_fin = 1 THEN r.rm END)\n                  / MIN(CASE WHEN r.rang_debut = 1 THEN r.rm END) - 1) END AS \"Évolution\",\n       m.serie AS \"Meilleure série\",\n       MAX(r.rm) / (SELECT kilograms FROM garmin_weights ORDER BY day_ts DESC LIMIT 1) AS \"× poids de corps\",\n       MAX(r.day) AS \"Dernière séance\"\nFROM rangs r\nJOIN meilleures m ON m.seance_slug = r.seance_slug AND m.exercise_slug = r.exercise_slug\nGROUP BY r.seance_slug, r.exercise_slug\nORDER BY \"Évolution\" IS NULL, \"Évolution\" DESC",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nrangs AS (\n  SELECT *,\n         ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS rang_debut,\n         ROW_NUMBER() OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts DESC) AS rang_fin\n  FROM jours\n),\nmeilleures AS (\n  SELECT seance_slug, exercise_slug, reps || ' × ' || CAST(weight AS INTEGER) || ' kg' AS serie, MAX(rm)\n  FROM jours GROUP BY seance_slug, exercise_slug\n)\nSELECT r.exercice AS \"Exercice\",\n       COUNT(*) AS \"Séances\",\n       MIN(CASE WHEN r.rang_debut = 1 THEN r.rm END) AS \"Premier 1RM\",\n       MAX(r.rm) AS \"Meilleur 1RM\",\n       MIN(CASE WHEN r.rang_fin = 1 THEN r.rm END) AS \"Dernier 1RM\",\n       CASE WHEN COUNT(*) >= 2 THEN\n         100.0 * (MIN(CASE WHEN r.rang_fin = 1 THEN r.rm END)\n                  / MIN(CASE WHEN r.rang_debut = 1 THEN r.rm END) - 1) END AS \"Évolution\",\n       m.serie AS \"Meilleure série\",\n       MAX(r.rm) / (SELECT kilograms FROM garmin_weights ORDER BY day_ts DESC LIMIT 1) AS \"× poids de corps\",\n       MAX(r.day) AS \"Dernière séance\"\nFROM rangs r\nJOIN meilleures m ON m.seance_slug = r.seance_slug AND m.exercise_slug = r.exercise_slug\nGROUP BY r.seance_slug, r.exercise_slug\nORDER BY \"Évolution\" IS NULL, \"Évolution\" DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Premier 1RM"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Meilleur 1RM"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dernier 1RM"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Évolution"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "text",
+                      "value": -2
+                    },
+                    {
+                      "color": "green",
+                      "value": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "× poids de corps"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 11
+      }
+    },
+    {
+      "id": 8,
+      "title": "Force indexée, base 100",
+      "type": "timeseries",
+      "description": "Le 1RM estimé de chaque exercice, rapporté à celui de sa première séance de la période (100). Toutes les courbes partent du même point : on voit d'un coup d'œil ce qui monte, ce qui plafonne et ce qui a reculé après une pause, quel que soit le poids sur la barre. Filtre par séance ou par exercice en haut pour alléger le graphe.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n)\nSELECT day_ts AS time,\n       exercice,\n       100.0 * rm / FIRST_VALUE(rm) OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS indice\nFROM jours\nORDER BY day_ts, exercice",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n)\nSELECT day_ts AS time,\n       exercice,\n       100.0 * rm / FIRST_VALUE(rm) OVER (PARTITION BY seance_slug, exercise_slug ORDER BY day_ts) AS indice\nFROM jours\nORDER BY day_ts, exercice",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": true,
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "pointSize": 6
+          },
+          "decimals": 0,
+          "displayName": "${__field.labels.exercice}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "transformations": [
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "exercice"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 14,
+        "h": 11
+      }
+    },
+    {
+      "id": 9,
+      "title": "Derniers records",
+      "type": "table",
+      "description": "Chaque fois qu'un exercice a dépassé son meilleur 1RM estimé de tout l'historique, du plus récent au plus ancien, avec la série qui l'a fait et le gain sur le record précédent.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT day AS \"Jour\",\n       exercice AS \"Exercice\",\n       reps || ' × ' || CAST(weight AS INTEGER) || ' kg' AS \"Série\",\n       rm AS \"1RM estimé\",\n       100.0 * (rm / ancien - 1) AS \"Gain\"\nFROM records\nORDER BY day_ts DESC, \"Gain\" DESC\nLIMIT 40",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT day AS \"Jour\",\n       exercice AS \"Exercice\",\n       reps || ' × ' || CAST(weight AS INTEGER) || ' kg' AS \"Série\",\n       rm AS \"1RM estimé\",\n       100.0 * (rm / ancien - 1) AS \"Gain\"\nFROM records\nORDER BY day_ts DESC, \"Gain\" DESC\nLIMIT 40"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "1RM estimé"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "kg"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gain"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 15,
+        "w": 10,
+        "h": 11
+      }
+    },
+    {
+      "id": 10,
+      "title": "Volume et équilibre",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 11,
+      "title": "Séries par semaine et par groupe musculaire",
+      "type": "timeseries",
+      "description": "Les séries de travail de chaque semaine (lundi), empilées par groupe musculaire. En séries et non en tonnage : 160 kg aux mollets ne valent pas 160 kg au squat, alors qu'une série dure en vaut une autre. Le groupe se déduit du nom de l'exercice, et seul le muscle visé compte — les biceps ne reçoivent rien des tractions.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT w.week_ts AS time,\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Pectoraux') AS \"Pectoraux\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Épaules') AS \"Épaules\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Dos') AS \"Dos\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Biceps') AS \"Biceps\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Quadriceps') AS \"Quadriceps\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Ischios') AS \"Ischios\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Mollets') AS \"Mollets\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Autre') AS \"Autre\"\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "rawQueryText": "SELECT w.week_ts AS time,\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Pectoraux') AS \"Pectoraux\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Épaules') AS \"Épaules\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Dos') AS \"Dos\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Biceps') AS \"Biceps\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Quadriceps') AS \"Quadriceps\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Ischios') AS \"Ischios\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Mollets') AS \"Mollets\",\n       SUM((CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END) = 'Autre') AS \"Autre\"\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pectoraux"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pectoraux"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Épaules"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Épaules"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Dos"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Dos"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Biceps"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Biceps"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "super-light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quadriceps"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Quadriceps"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ischios"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Ischios"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Mollets"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Mollets"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Autre"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Autre"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 14,
+        "h": 10
+      }
+    },
+    {
+      "id": 12,
+      "title": "Dose par groupe musculaire",
+      "type": "table",
+      "description": "Les séries directes de chaque groupe, en moyenne par semaine entraînée de la période. Le repère courant pour progresser est de 10 à 20 séries par groupe et par semaine : vert dans cette plage, orange en dehors. Une semaine sans aucune séance ne compte pas dans la moyenne — c'est la dose des semaines où tu t'entraînes.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH classees AS (\n  SELECT CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END AS groupe, w.week_ts, w.day\n  FROM working_sets w\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT groupe AS \"Groupe\",\n       1.0 * COUNT(*) / (SELECT COUNT(DISTINCT week_ts) FROM classees) AS \"Séries par semaine\",\n       COUNT(*) AS \"Séries\",\n       100.0 * COUNT(*) / (SELECT COUNT(*) FROM classees) AS \"Part\",\n       MAX(day) AS \"Dernier travail\"\nFROM classees\nGROUP BY groupe\nORDER BY COUNT(*) DESC",
+          "rawQueryText": "WITH classees AS (\n  SELECT CASE\n         WHEN w.exercise_slug LIKE 'developpe-%' THEN 'Pectoraux'\n         WHEN w.exercise_slug LIKE 'overhead-%' OR w.exercise_slug LIKE 'elevations-%'\n           OR w.exercise_slug LIKE 'upright-row%' OR w.exercise_slug LIKE 'oiseau-%' THEN 'Épaules'\n         WHEN w.exercise_slug LIKE 'tractions-%' OR w.exercise_slug LIKE '%rowing%' THEN 'Dos'\n         WHEN w.exercise_slug LIKE 'curl-%' THEN 'Biceps'\n         WHEN w.exercise_slug LIKE '%squat%' OR w.exercise_slug = 'leg-extension' THEN 'Quadriceps'\n         WHEN w.exercise_slug LIKE '%deadlift%' OR w.exercise_slug = 'leg-curl' THEN 'Ischios'\n         WHEN w.exercise_slug LIKE '%mollets%' THEN 'Mollets'\n         ELSE 'Autre'\n       END AS groupe, w.week_ts, w.day\n  FROM working_sets w\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT groupe AS \"Groupe\",\n       1.0 * COUNT(*) / (SELECT COUNT(DISTINCT week_ts) FROM classees) AS \"Séries par semaine\",\n       COUNT(*) AS \"Séries\",\n       100.0 * COUNT(*) / (SELECT COUNT(*) FROM classees) AS \"Part\",\n       MAX(day) AS \"Dernier travail\"\nFROM classees\nGROUP BY groupe\nORDER BY COUNT(*) DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Séries par semaine"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "orange",
+                      "value": null
+                    },
+                    {
+                      "color": "green",
+                      "value": 10
+                    },
+                    {
+                      "color": "orange",
+                      "value": 20.01
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Part"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 27,
+        "w": 10,
+        "h": 10
+      }
+    },
+    {
+      "id": 13,
+      "title": "Façon de s'entraîner",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 14,
+      "title": "Plages de répétitions",
+      "type": "timeseries",
+      "description": "Les séries de travail de chaque semaine, selon leur nombre de répétitions : 1 à 5 pour la force pure, 6 à 8 et 9 à 12 pour le cœur du travail, 13 et plus pour l'endurance de force. Un programme qui ne sort jamais d'une plage laisse des adaptations de côté.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT w.week_ts AS time,\n       SUM(w.reps <= 5) AS force,\n       SUM(w.reps BETWEEN 6 AND 8) AS lourd,\n       SUM(w.reps BETWEEN 9 AND 12) AS moyen,\n       SUM(w.reps >= 13) AS long\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "rawQueryText": "SELECT w.week_ts AS time,\n       SUM(w.reps <= 5) AS force,\n       SUM(w.reps BETWEEN 6 AND 8) AS lourd,\n       SUM(w.reps BETWEEN 9 AND 12) AS moyen,\n       SUM(w.reps >= 13) AS long\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "force"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "1 à 5"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "lourd"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "6 à 8"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "moyen"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "9 à 12"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "long"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "13 et plus"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "id": 15,
+      "title": "Proximité de l'échec",
+      "type": "timeseries",
+      "description": "Les séries de travail de chaque semaine selon leur RPE : 9 et plus (une répétition en réserve ou moins), 8 à 8,5, et moins de 8. Les séries non notées sont à part : elles ne sont ni faciles ni dures, on ne sait pas. Trop de rouge plusieurs semaines de suite, c'est de la fatigue qui s'accumule.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT w.week_ts AS time,\n       SUM(COALESCE(w.rpe >= 9, 0)) AS dur,\n       SUM(COALESCE(w.rpe >= 8 AND w.rpe < 9, 0)) AS soutenu,\n       SUM(COALESCE(w.rpe < 8, 0)) AS facile,\n       SUM(w.rpe IS NULL) AS inconnu\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "rawQueryText": "SELECT w.week_ts AS time,\n       SUM(COALESCE(w.rpe >= 9, 0)) AS dur,\n       SUM(COALESCE(w.rpe >= 8 AND w.rpe < 9, 0)) AS soutenu,\n       SUM(COALESCE(w.rpe < 8, 0)) AS facile,\n       SUM(w.rpe IS NULL) AS inconnu\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.week_ts\nORDER BY w.week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dur"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "RPE 9 et plus"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "soutenu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "RPE 8 à 8,5"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "facile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Moins de 8"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "inconnu"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Non notée"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 38,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "id": 16,
+      "title": "Jours d'entraînement",
+      "type": "barchart",
+      "description": "Combien de fois tu t'es entraîné chaque jour de la semaine sur la période. Le jour est le jour UTC de la série, comme dans l'app : une séance tard le soir peut glisser au lendemain.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH RECURSIVE semaine(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM semaine WHERE n < 7),\nfaits AS (\n  SELECT CAST(strftime('%w', w.day) AS INTEGER) AS n, COUNT(DISTINCT w.day) AS seances\n  FROM working_sets w\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n  GROUP BY 1\n)\nSELECT CASE s.n WHEN 1 THEN 'lun' WHEN 2 THEN 'mar' WHEN 3 THEN 'mer' WHEN 4 THEN 'jeu'\n                WHEN 5 THEN 'ven' WHEN 6 THEN 'sam' ELSE 'dim' END AS jour,\n       COALESCE(f.seances, 0) AS seances\nFROM semaine s\nLEFT JOIN faits f ON f.n = s.n % 7\nORDER BY s.n",
+          "rawQueryText": "WITH RECURSIVE semaine(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM semaine WHERE n < 7),\nfaits AS (\n  SELECT CAST(strftime('%w', w.day) AS INTEGER) AS n, COUNT(DISTINCT w.day) AS seances\n  FROM working_sets w\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\n  GROUP BY 1\n)\nSELECT CASE s.n WHEN 1 THEN 'lun' WHEN 2 THEN 'mar' WHEN 3 THEN 'mer' WHEN 4 THEN 'jeu'\n                WHEN 5 THEN 'ven' WHEN 6 THEN 'sam' ELSE 'dim' END AS jour,\n       COALESCE(f.seances, 0) AS seances\nFROM semaine s\nLEFT JOIN faits f ON f.n = s.n % 7\nORDER BY s.n"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "decimals": 0,
+          "displayName": "Séances",
+          "custom": {
+            "fillOpacity": 70,
+            "lineWidth": 1,
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "jour",
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "barWidth": 0.7,
+        "groupWidth": 0.7,
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 38,
+        "w": 8,
+        "h": 9
+      }
+    },
+    {
+      "id": 17,
+      "title": "Durée et densité des séances",
+      "type": "timeseries",
+      "description": "Pour chaque journée d'au moins trois séries : la durée entre la première et la dernière série de travail (barres), et la densité, en kilos soulevés par minute (trait, axe de droite). Une densité qui monte à durée égale, c'est plus de travail dans le même temps. L'échauffement d'avant la première série n'est pas dans la durée.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "SELECT w.day_ts AS time,\n       (MAX(w.completed_ts) - MIN(w.completed_ts)) / 60.0 AS duree,\n       SUM(w.volume) / ((MAX(w.completed_ts) - MIN(w.completed_ts)) / 60.0) AS densite\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.day\nHAVING COUNT(*) >= 3 AND MAX(w.completed_ts) > MIN(w.completed_ts)\nORDER BY w.day_ts",
+          "rawQueryText": "SELECT w.day_ts AS time,\n       (MAX(w.completed_ts) - MIN(w.completed_ts)) / 60.0 AS duree,\n       SUM(w.volume) / ((MAX(w.completed_ts) - MIN(w.completed_ts)) / 60.0) AS densite\nFROM working_sets w\nWHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.completed_ts BETWEEN $__from / 1000 AND $__to / 1000\nGROUP BY w.day\nHAVING COUNT(*) >= 3 AND MAX(w.completed_ts) > MIN(w.completed_ts)\nORDER BY w.day_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "duree"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Durée"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "suffix: min"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "densite"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Densité"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "mode": "none",
+                  "group": "A"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "suffix: kg/min"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.spanNulls",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 18,
+      "title": "Records battus par semaine",
+      "type": "timeseries",
+      "description": "Le nombre d'exercices qui ont dépassé leur meilleur 1RM estimé chaque semaine. Des barres régulières : le programme fait progresser. Plus de barre pendant plusieurs semaines d'entraînement : il est temps de changer quelque chose.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "revenant-sqlite"
+          },
+          "refId": "A",
+          "queryType": "table",
+          "queryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT week_ts AS time, COUNT(*) AS records\nFROM records\nGROUP BY week_ts\nORDER BY week_ts",
+          "rawQueryText": "WITH series AS (\n  SELECT w.seance_slug, w.exercise_slug, w.day, w.day_ts, w.week_ts, w.reps, w.weight,\n         COALESCE(e.name, w.exercise_slug) AS exercice,\n         w.weight + CASE WHEN e.is_bodyweight THEN COALESCE((\n           SELECT kilograms FROM garmin_weights g\n           WHERE g.day_ts <= w.day_ts ORDER BY g.day_ts DESC LIMIT 1), 0) ELSE 0 END AS charge\n  FROM performance_sets w\n    JOIN exercises e ON e.seance_slug = w.seance_slug AND e.slug = w.exercise_slug\n  WHERE w.seance_slug IN (${seance:sqlstring})\n    AND w.exercise_slug IN (${exercice:sqlstring})\n    AND w.reps <= 15\n),\njours AS (\n  SELECT seance_slug, exercise_slug, exercice, day, day_ts, week_ts, reps, weight,\n         MAX(CASE WHEN reps <= 1 THEN charge ELSE charge * (1 + reps / 30.0) END) AS rm\n  FROM series\n  GROUP BY seance_slug, exercise_slug, day\n),\nsuivis AS (\n  -- Le record à battre est celui de tout l'historique, pas de la période :\n  -- la première séance d'une période n'est pas un record par défaut.\n  SELECT *, MAX(rm) OVER (\n           PARTITION BY seance_slug, exercise_slug ORDER BY day_ts\n           ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS ancien\n  FROM jours\n),\nrecords AS (\n  SELECT * FROM suivis\n  WHERE ancien IS NOT NULL AND rm > ancien AND day_ts BETWEEN $__from / 1000 AND $__to / 1000\n)\nSELECT week_ts AS time, COUNT(*) AS records\nFROM records\nGROUP BY week_ts\nORDER BY week_ts",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisPlacement": "auto",
+            "spanNulls": false,
+            "drawStyle": "bars",
+            "lineWidth": 1,
+            "fillOpacity": 70,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "records"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Records"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "revenant-sqlite"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 47,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ]
+}

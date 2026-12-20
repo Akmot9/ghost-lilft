@@ -14,7 +14,18 @@ docker compose up
 ```
 
 Puis http://localhost:3000 — le tableau de bord « Revenant » est la page
-d'accueil, sans connexion. Si le port est pris :
+d'accueil, sans connexion. Quatre autres tableaux le complètent, chacun
+pour une question :
+
+| Tableau | La question |
+| --- | --- |
+| Revenant | Est-ce que je progresse en fonte, et à quel prix ? |
+| Revenant · Semaine | Où en est la semaine, et mes sources sont-elles à jour ? |
+| Revenant · Récupération | Que me coûte l'entraînement : VFC, FC de repos, sommeil, VO2max |
+| Revenant · Endurance | Mes sorties sont-elles vraiment faciles, et régulières ? |
+| Revenant · Corps et assiette | Poids et composition de la balance, face à ce que je mange |
+
+Les quatre nouveaux portent en haut des liens vers tous les autres. Si le port est pris :
 
 ```sh
 REVENANT_GRAFANA_PORT=3300 docker compose up
@@ -111,6 +122,29 @@ mesuré vaut `NULL`, jamais 0 — un tapis sans ceinture ne fait pas une FC
 nulle, il ne fait pas de FC. L'allure n'est pas stockée : elle se dérive de
 `duration_s / distance_m`.
 
+### La récupération lue par la montre
+
+VFC nocturne, fréquence cardiaque de repos, sommeil, VO2max : ce que
+l'entraînement coûte, et que ni l'app ni la liste des sorties ne disent.
+`garmin_recup_sync.py` les tire de Garmin Connect dans
+`garmin/recuperation.csv`, que le chargeur verse dans la table
+`garmin_recovery`, une ligne par jour mesuré.
+
+```sh
+~/.local/share/pipx/venvs/garmin-mcp/bin/python garmin_recup_sync.py
+docker compose up -d
+```
+
+**Ce journal n'est pas réécrit en entier**, contrairement aux pesées et au
+cardio : Garmin ne rend la nuit qu'un jour à la fois. Le premier passage
+remonte de 200 jours (`--profondeur`) ; les suivants gardent ce qui est là,
+relisent les 7 jours d'avant la dernière ligne (`--relire`) et comblent
+jusqu'à aujourd'hui. `--depuis AAAA-MM-JJ` force un point de départ.
+
+Ce que la montre n'a pas mesuré vaut `NULL`, jamais 0 : une nuit sans montre
+n'a pas de VFC, et le VO2max n'est réestimé que les jours de sortie. Un jour
+sans aucune mesure n'a pas de ligne.
+
 ## Comment ça marche
 
 ```
@@ -119,6 +153,7 @@ nutrition/repas.csv    import_exports.py               SQLite                 pl
 nutrition/mfp.csv ◀── mfp_sync.py           ◀── MyFitnessPal
 garmin/poids.csv  ◀── garmin_sync.py        ◀── Garmin Connect (balance)
 garmin/cardio.csv ◀── garmin_cardio_sync.py ◀── Garmin Connect (montre)
+garmin/recuperation.csv ◀── garmin_recup_sync.py ◀── Garmin Connect (montre, la nuit)
 ```
 
 - `import_exports.py` lit toutes les sauvegardes (format `ghost-lift-backup`
@@ -135,12 +170,13 @@ garmin/cardio.csv ◀── garmin_cardio_sync.py ◀── Garmin Connect (mont
   **décharge** (v5) suit la même règle que la pesée : marquer ou démarquer
   une séance est une décision, et l'export le plus récent porte la dernière ;
   une sauvegarde d'avant la v5 ne défait rien, elle ne connaît pas le drapeau.
-- La base a huit tables (`exports`, `seances`, `exercises`, `sets`,
+- La base a neuf tables (`exports`, `seances`, `exercises`, `sets`,
   `body_weights`, `meals` — dont `source`, le journal d'où vient la ligne —,
   `garmin_weights` — jour, kilos, masse grasse en %, masse musculaire en kg —
-  et `garmin_activities` — une ligne par sortie de la montre : sport, distance,
+  `garmin_activities` — une ligne par sortie de la montre : sport, distance,
   durée, FC, dénivelé, calories, et le lundi de sa semaine, le même que celui
-  des séries)
+  des séries — et `garmin_recovery` — une ligne par jour mesuré : VFC de la
+  nuit, FC de repos, heures et score de sommeil, VO2max)
   et cinq vues : `working_sets` (séries hors échauffement),
   `performance_sets` (hors échauffement **et** hors décharge : les records, le
   1RM estimé et la stagnation se lisent là — une semaine allégée ne bat rien),
@@ -291,7 +327,8 @@ L'import a ses tests, bibliothèque standard seule comme lui, et la conversion
 du journal MyFitnessPal aussi :
 
 ```sh
-cd grafana && python3 -m unittest test_import_exports test_mfp_sync
+cd grafana && python3 -m unittest test_import_exports test_mfp_sync \
+  test_garmin_cardio_sync test_garmin_recup_sync
 ```
 
 Ils ne tournent pas dans la CI, qui ne monte pas de Python.

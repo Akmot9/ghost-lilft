@@ -64,10 +64,11 @@ def one_set(completed_at, reps=5, weight=100.0, warmup=False, rpe=None, deload=N
 
 
 class ImporterCase(unittest.TestCase):
-    def run_importer(self, *exports, nutrition=None, garmin=None, mfp=None, cardio=None):
+    def run_importer(self, *exports, nutrition=None, garmin=None, mfp=None, cardio=None,
+                     recovery=None):
         """Écrit les exports (et les CSV des repas, des repas MyFitnessPal, des
-        pesées Garmin et du cardio Garmin, s'il y en a), lance le chargeur, rend
-        (résultat, chemin de la base)."""
+        pesées, du cardio et de la récupération Garmin, s'il y en a), lance le
+        chargeur, rend (résultat, chemin de la base)."""
         directory = tempfile.mkdtemp()
         self.addCleanup(lambda: None)
         for index, payload in enumerate(exports):
@@ -80,7 +81,8 @@ class ImporterCase(unittest.TestCase):
         for flag, name, content in (("--repas", "repas.csv", nutrition),
                                     ("--repas-mfp", "mfp.csv", mfp),
                                     ("--poids-garmin", "poids.csv", garmin),
-                                    ("--cardio-garmin", "cardio.csv", cardio)):
+                                    ("--cardio-garmin", "cardio.csv", cardio),
+                                    ("--recup-garmin", "recuperation.csv", recovery)):
             if content is not None:
                 csv_path = os.path.join(directory, name)
                 with open(csv_path, "w", encoding="utf-8") as handle:
@@ -644,6 +646,72 @@ class GarminActivities(ImporterCase):
         )
         self.assertEqual(self.rows(db, "SELECT COUNT(*) AS n FROM garmin_activities"),
                          [{"n": 1}])
+
+
+RECUP_HEADER = "date,vfc_ms,fc_repos,sommeil_h,sommeil_score,vo2max\n"
+
+
+class GarminRecovery(ImporterCase):
+    """La récupération de Garmin Connect, tirée par `garmin_recup_sync.py`.
+
+    Ce que la montre lit la nuit : VFC, FC de repos, sommeil, et le VO2max les
+    jours de sortie. Aucune colonne n'est sûre d'être là."""
+
+    def test_without_a_file_the_table_is_empty(self):
+        result, db = self.run_importer(export())
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.rows(db, "SELECT * FROM garmin_recovery"), [])
+
+    def test_a_night_lands_with_the_day_timestamp(self):
+        result, db = self.run_importer(
+            export(), recovery=RECUP_HEADER + "2026-09-08,44,53,7.50,80,52.6\n"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.rows(db, "SELECT * FROM garmin_recovery"),
+            [{"day": "2026-09-08", "hrv_ms": 44.0, "resting_hr": 53.0, "sleep_h": 7.5,
+              "sleep_score": 80.0, "vo2max": 52.6, "day_ts": 1788825600}],
+        )
+        self.assertIn("1 jour(s) de récupération", result.stdout)
+
+    def test_what_the_watch_did_not_measure_stays_null(self):
+        # Une nuit sans montre puis un jour sans sortie : NULL, jamais 0 — un 0
+        # ferait plonger la moyenne de VFC sur sept jours.
+        result, db = self.run_importer(
+            export(), recovery=RECUP_HEADER + "2026-11-15,,57,,,\n2026-11-16,40,56,8.00,75,\n"
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            self.rows(db, "SELECT hrv_ms, sleep_h, vo2max FROM garmin_recovery ORDER BY day"),
+            [{"hrv_ms": None, "sleep_h": None, "vo2max": None},
+             {"hrv_ms": 40.0, "sleep_h": 8.0, "vo2max": None}],
+        )
+
+    def test_a_malformed_day_is_refused(self):
+        for bad in (
+            "2026-02-30,44,53,7.5,80,",
+            "2026-09-08,,,,,",
+            "2026-09-08,haute,53,7.5,80,",
+            "2026-09-08,44,530,7.5,80,",
+            "2026-09-08,44,53,30,80,",
+            "2026-09-08,44,53",
+        ):
+            with self.subTest(bad=bad):
+                result, _ = self.run_importer(export(), recovery=RECUP_HEADER + bad + "\n")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("erreur", result.stderr)
+                self.assertIn("recuperation.csv", result.stderr)
+
+    def test_the_same_day_twice_is_refused(self):
+        result, _ = self.run_importer(
+            export(), recovery=RECUP_HEADER + "2026-09-08,44,53,,,\n2026-09-08,45,53,,,\n"
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("erreur", result.stderr)
 
 
 if __name__ == "__main__":
